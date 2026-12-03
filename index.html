@@ -1263,6 +1263,19 @@ dialog.vpd[open]{display:flex}
 .trbar .seg button{min-height:0;height:30px;padding:0 6px;font-size:12px;border-radius:7px;white-space:nowrap}
 .trbar #trCat button{height:34px;font-size:13px}
 }
+
+/* ===== pindah halaman tanpa "kedip": header & bar bawah tidak ikut ditransisikan ===== */
+main>header.top{view-transition-name:gmhead}
+.bnav{view-transition-name:gmnav}
+::view-transition-group(gmhead),::view-transition-group(gmnav),::view-transition-new(gmhead),::view-transition-new(gmnav){animation:none}
+::view-transition-old(gmhead),::view-transition-old(gmnav){display:none}
+.livep.seen .lvi{animation:none}
+
+/* tidak ada animasi masuk yang diulang setiap pindah halaman (cukup crossfade singkat) */
+[id^=v-]:not([hidden]){animation:none}
+#v-trade.pick .chans button{animation:none}
+.lvi,.livep.seen .lvi{animation:none}
+.appfab{animation:none}
 </style>
 </head>
 <body>
@@ -1944,7 +1957,7 @@ function route() {
     bs.forEach((b, i) => i === bi ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
     bn.style.setProperty("--bi", Math.max(bi, 0)); bn.style.setProperty("--bo", bi < 0 ? 0 : 1);
     bnSync(); }
-  if (v === "item") drawTrend(); else drawTrend.ak = "";
+  if (v === "item") drawTrend();
   if (v === "manual") calcRender();
   if (v === "massing") massRender();
   if (v === "admin" && typeof drawAdmin === "function") drawAdmin();
@@ -2439,7 +2452,8 @@ function liveItems() {
 function drawLive() {
   const n = liveList().length, mine = USER && LIVES.some(l => l.gt === USER.gt);
   const head = `<div class="lvh"><span class="lvt"><i class="rec"></i>${T("liveT")}<b>${n}</b></span><button type="button" class="lvadd" data-lvadd>${USER && (USER.yt || USER.tt) ? T("lvAccEdit") : "+ " + T("liveAdd")}</button></div>`;
-  $("livePanel").innerHTML = head + `<div class="lvlist">${liveItems()}</div>`;
+  const lp = $("livePanel"), h = head + `<div class="lvlist">${liveItems()}</div>`;
+  if (lp._h !== h) { const old = lp.querySelector(".lvlist"), sl = old ? old.scrollLeft : 0; lp.innerHTML = h; if (lp._h) { lp.classList.add("seen"); const nl = lp.querySelector(".lvlist"); if (nl) nl.scrollLeft = sl; } lp._h = h; } // hanya gambar ulang kalau isinya berubah
   if ($("dLiveList").open) $("lvSheet").innerHTML = head + `<div class="lvlist">${liveItems()}</div>`;
 }
 function openLiveAdd() {
