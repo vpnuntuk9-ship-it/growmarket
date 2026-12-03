@@ -1253,6 +1253,16 @@ dialog.vpd[open]{display:flex}
 .vpokic{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#5cc8b422;color:var(--ac);font-size:30px;font-weight:900;animation:popIn .4s cubic-bezier(.3,1.5,.5,1)}
 .vpok b{font-size:18px}.vpok p{margin:0;color:var(--mut);font-size:13px}
 @media (prefers-reduced-motion:reduce){.vpplan{transition:none}.vpokic{animation:none}}
+
+/* ===== TREN BUY: tombol filter rapi di HP ===== */
+@media (max-width:899px){
+.trbar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.trbar #trCat{grid-column:1/-1;order:0}
+.trbar #trTf{order:1}.trbar #trUn{order:2}
+.trbar .seg{display:grid;grid-template-columns:1fr 1fr;width:100%;padding:3px;border-radius:10px;box-sizing:border-box}
+.trbar .seg button{min-height:0;height:30px;padding:0 6px;font-size:12px;border-radius:7px;white-space:nowrap}
+.trbar #trCat button{height:34px;font-size:13px}
+}
 </style>
 </head>
 <body>
