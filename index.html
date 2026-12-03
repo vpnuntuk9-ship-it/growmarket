@@ -1490,7 +1490,7 @@ i.rec::after{content:"";position:absolute;inset:0;border-radius:50%;background:#
 <dialog id="dAuto" class="sheet aud">
 <h2><span data-t="auT"></span> <span class="vip">VIP</span></h2><p class="sub" id="auSub"></p>
 <p class="aulock" id="auLock" data-t="auLock" hidden></p>
-<div id="auOpts"><p class="rplbl" data-t="auEvery"></p><div class="seg" id="auE"><button type="button" data-ae="15">15 mnt</button><button type="button" data-ae="30">30 mnt</button><button type="button" data-ae="60">60 mnt</button></div>
+<div id="auOpts"><p class="rplbl" data-t="auEvery"></p><div class="seg" id="auE"><button type="button" data-ae="30">30 mnt</button><button type="button" data-ae="60">60 mnt</button><button type="button" data-ae="120">120 mnt</button></div>
 <p class="rplbl" data-t="auFor"></p><div class="seg" id="auD"><button type="button" data-ad="6">6 jam</button><button type="button" data-ad="24">24 jam</button><button type="button" data-ad="72">72 jam</button></div>
 <p class="austs" id="auSt"></p></div>
 <div class="dact"><button class="btn2" type="button" id="auStop" data-t="auStop" hidden></button><button class="btn2" type="button" data-x data-t="close"></button><button class="btn2 pri" type="button" id="auGo"></button></div>
@@ -1767,7 +1767,7 @@ id: {
   login: "Masuk", profile: "Profil", loginT: "Masuk dengan Discord", turnstile: "Verifikasi anti-bot berhasil (Cloudflare Turnstile)", growid: "Nama Growtopia (GrowID)", growidPh: "Contoh: AHENG",
   loginDiscord: "Masuk dengan Discord", loginNote: "Tanpa password. Pembeli menghubungimu lewat GrowID dan Discord ini.", whyAd: "Masuk dulu untuk membeli banner.", whyPost: "Masuk dulu untuk promosi.", whyNone: "Masuk untuk promosi, pasang banner, dan langganan VIP.",
   eGid: "5–12 huruf/angka, tanpa spasi.", eGidBad: "Nama mengandung kata kasar.", welcome: n => "Masuk sebagai " + n, profT: "Profil", logout: "Keluar", bye: "Kamu sudah keluar",
-  vipT: "VIP · Rp20.000/bulan", vip1: "Cooldown promosi 15 menit (gratis 60 menit)", vip2: "Badge VIP, efek nama & bingkai foto", vip3: "Promosi bertahan 72 jam", vipBuy: "Langganan VIP (simulasi)", vipOn: "VIP aktif", vipDone: "VIP aktif. Cooldown 15 menit.",
+  vipT: "VIP · Rp20.000/bulan", vip1: "Jeda promosi 30 menit (gratis 1 jam 30 menit)", vip2: "Badge VIP, efek nama & bingkai foto", vip3: "Promosi bertahan 72 jam", vipBuy: "Langganan VIP (simulasi)", vipOn: "VIP aktif", vipDone: "VIP aktif. Jeda promosi 30 menit.",
   copiedW: w => "Nama world " + w + " tersalin", copyFail: w => "World: " + w,
   mainEmpty: "Banner Utama kosong", slotEmpty: "Slot kosong", placeHere: "Pasang bannermu di sini", from: "mulai", perWeek: "/minggu", edit: "Ubah",
   buyT: "Beli slot banner", buyS: "Pilih slot dan lama tayang. Gambar dan nama world diatur setelah bayar.", slot: "Slot", dur: "Lama tayang", cancel: "Batal", payQ: "Bayar QRIS",
@@ -1811,7 +1811,7 @@ en: {
   login: "Log in", profile: "Profile", loginT: "Log in with Discord", turnstile: "Anti-bot check passed (Cloudflare Turnstile)", growid: "Growtopia name (GrowID)", growidPh: "e.g. AHENG",
   loginDiscord: "Log in with Discord", loginNote: "No password. Buyers contact you through this GrowID and Discord.", whyAd: "Log in first to buy a banner.", whyPost: "Log in first to post.", whyNone: "Log in to post, place banners and get VIP.",
   eGid: "5–12 letters/numbers, no spaces.", eGidBad: "The name contains an offensive word.", welcome: n => "Logged in as " + n, profT: "Profile", logout: "Log out", bye: "You are logged out",
-  vipT: "VIP · Rp20.000/month", vip1: "15-minute post cooldown (free: 60 minutes)", vip2: "VIP badge, name effects & photo frames", vip3: "Posts stay for 72 hours", vipBuy: "Get VIP (simulation)", vipOn: "VIP active", vipDone: "VIP active. 15-minute cooldown.",
+  vipT: "VIP · Rp20.000/month", vip1: "30-minute post cooldown (free: 1 hour 30 minutes)", vip2: "VIP badge, name effects & photo frames", vip3: "Posts stay for 72 hours", vipBuy: "Get VIP (simulation)", vipOn: "VIP active", vipDone: "VIP active. 30-minute cooldown.",
   copiedW: w => "World name " + w + " copied", copyFail: w => "World: " + w,
   mainEmpty: "Main banner available", slotEmpty: "Slot available", placeHere: "Place your banner here", from: "from", perWeek: "/week", edit: "Edit",
   buyT: "Buy a banner slot", buyS: "Choose a slot and duration. You set the image and world name after paying.", slot: "Slot", dur: "Duration", cancel: "Cancel", payQ: "Pay with QRIS",
@@ -2286,7 +2286,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { closeDrawe
 // ================= JUAL BELI =================
 var CHL = {}, CHHID = new Set();
 const R = window.GRules, CH = R.CATS, SHORT = c => (CHL[c] || c.replace("Buy-Sell-", "").replace(/-/g, " ")), FULL = c => "Buy & Sell > " + SHORT(c);
-const FREE_CD = 60 * 6e4, VIP_CD = 15 * 6e4, LIFE = 24 * 36e5, VIP_LIFE = 72 * 36e5;
+const FREE_CD = 90 * 6e4, VIP_CD = 30 * 6e4, LIFE = 24 * 36e5, VIP_LIFE = 72 * 36e5;
 const t0 = Date.now(), M = 6e4;
 let POSTS = [["NEMOSHOP", "Buy-Sell-Gems", "WTS Gems 100k 3 DL, fast respon", 3, true], ["KURAMA88", "Buy-Sell-Clothes", "WTS Angel Wings 3 DL", 12, false], ["ARSY", "Buy-Sell-Seed", "WTS Chand Seed 1 DL/pcs, stok 50", 25, false], ["BIMZ", "Buy-Sell-Lock", "WTB Diamond Lock 98 WL", 40, false], ["PITERP", "Buy-Sell-Consumable", "WTS Beach Blast 10 WL", 55, true], ["GTIDSTORE", "Buy-Sell-Block", "WTS Climbing Vine 400 block 20 WL", 90, false], ["ZEROX", "Buy-Sell-Other", "WTS Service Farm 5 WL / jam", 130, false], ["TUKANGBLOK", "Buy-Sell-Block", "SELL GLOWY BLOCK 200/1WL\nSELL CUTAWAY BLOCKS 200/2WL\nSELL DISPLAY BOX 50/5WL\nSELL GLOWY BLOCK 200/1WL\nfast respon, ketemu di world", 6, false], ["INDOMART", "Buy-Sell-Block", "🐑 SELL BLOCKS ITEM 🐑\nAT ➡ INDOMART 😱\n\nCutaway / Glowy Block / Basic Blue Block / Jade Block / Art Deco Block / Sun Block / Dreamstone Block / Cloudstone block / Clouds / Copper Block / Steel Block / Golden Block / Icy Igloo / Toasted Village Wall / Rune Stone / Rainbow Block / Candy Cane Block / Sandstone / Outie Block / Innie Block / Pegasus Block / Marble Block / Granite Block / Cobblestone Block / Mossy Cobblestone Block / Pebbles Block / Aggregate Concrete / Snowy Rocks / Sidewalk / Bountiful Jungle Temple / Grimstone / Stone Wall / Heartcastle Stone / Street Sidewalk / Xenoid Block / Alien Block / Sandbag Wall / Stone Chimney / Fallen Pillar / Jungle Pillar / Heartcastle Column / Granite Column / Pillar of the Dead / Jade Pillar / Chinese Temple Pillar / Dwarven Column / Digital Dirt / Techno Grass / Matrix Dirt / Snow Block / Frozen Stone Cliffs / Cave Dirt / Rainforest Roots / Space Dirt / Space Junk Dirt / Display Block / Display Box / Donation Box / Fossilized Spirit Block / Prehistoric Fern / Prehistoric Flowering Fern / Prehistoric Red Fern / Blue Devourer Plant / Purple Devourer Plant / Prehistoric Vines / Prehistoric Candy Vines /\n\nREMEMBER 📍 INDOMART 😆", 18, false]]
   .map(([gt, ch, t, ago, vip]) => { const P = GParse.parsePost(t); return { gt, dc: gt.toLowerCase(), ch, chs: [ch], t, rows: P.rows, stock: P.stock, world: P.world, side: P.side, extra: P.extra, sold: [], at: t0 - ago * M, vip, ns: gt === "NEMOSHOP" ? "rainbow" : "ocean", na: gt === "NEMOSHOP" ? "meteor" : "aurora", rg: gt === "NEMOSHOP" ? "pelangi" : "api" }; });
@@ -2488,7 +2488,7 @@ const rgStyle = k => { const c = RG[rgOf(k)]; return `--rgg:conic-gradient(from 
 function pav(p) { const me = USER && USER.gt === p.gt, rgk = me ? USER.rg : p.rg, av = me ? USER.av : p.av, col = me ? (USER.col || PAVC[0]) : (p.col || PAVC[[...p.gt].reduce((a, c) => a + c.charCodeAt(0), 0) % PAVC.length]); return `<span class="pav${p.vip ? " vipav " + rgCls(rgk) : ""}" style="background:${col};--pc:${col};${p.vip ? rgStyle(rgk) : ""}" aria-hidden="true">${av ? `<img src="${av}" alt="">` : esc(p.gt[0].toUpperCase())}</span>`; }
 function vipName(n, k, a) { const c = NSTYLE[k] || NSTYLE.gold, g = `linear-gradient(90deg,${c.join(",")},${c[0]})`, L = [...n], m = false; return `<span class="vname${m ? " meteor" : ""}" style="--g:${g};--c1:${c[0]};--c2:${c[1]};--st:${(0.95 / Math.max(L.length, 1)).toFixed(3)}s" aria-label="${esc(n)}">${L.map((ch, i) => `<span style="--i:${i};--r:${L.length - 1 - i}" aria-hidden="true">${esc(ch)}</span>`).join("")}</span>`; }
 let cur = "Buy-Sell-Block", lastPost = (() => { try { return JSON.parse(store.get("gm_cd") || "{}"); } catch (e) { return {}; } })(), repIdx = -1;
-const fmtT = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const fmtT = ms => { const s = Math.ceil(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, "0"); return h ? h + ":" + String(m).padStart(2, "0") + ":" + x : m + ":" + x; };
 const agoT = t => { const d = Math.floor((Date.now() - t) / M); return d < 1 ? T("justNow") : d < 60 ? T("minAgo")(d) : T("hrAgo")(Math.floor(d / 60)); };
 function ownerNow() { return !!(USER && USER.email && USER.email.toLowerCase() === "owner@growmarket.id"); }
 const cdLeft = ch => ownerNow() ? -1 : (lastPost[ch] || 0) + (VIP ? VIP_CD : FREE_CD) - Date.now();
@@ -2713,7 +2713,7 @@ function drawComposer() {
   const l = USER ? cdLeft(cur) : 0;
   $("send").textContent = !USER ? T("login") : l > 0 ? fmtT(l) : T("sendB");
   $("send").disabled = USER ? !c.ok : false;
-  $("cfoot").textContent = !USER ? T("loginToPost") : l > 0 ? T("cdWait")(fmtT(l)) : T("cdInfo")(VIP ? 15 : 60, VIP ? 72 : 24);
+  $("cfoot").textContent = !USER ? T("loginToPost") : l > 0 ? T("cdWait")(fmtT(l)) : T("cdInfo")((VIP ? VIP_CD : FREE_CD) / 6e4, VIP ? 72 : 24);
 }
 $("chans").onkeydown = e => { const h = e.target.closest("[data-grp]"); if (h && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); h.click(); } };
 $("chans").onclick = e => { const h = e.target.closest("[data-grp]"); if (h) { const g = h.dataset.grp; OPENG.has(g) ? OPENG.delete(g) : OPENG.add(g); const w = h.parentElement; w.classList.toggle("open", OPENG.has(g)); h.setAttribute("aria-expanded", OPENG.has(g)); $("chans")._k = $("chans")._k.replace(/#.*$/, "#" + [...OPENG].join(",")); return; } const b = e.target.closest("[data-c]"); if (b) { fromStats = false; clearHit(); cur = b.dataset.c; $("tq").value = ""; chPick = false; drawTrade(); toBottom(); } };
@@ -2750,7 +2750,7 @@ function autoSet(m) { const a = autoAll(); if (USER) { if (Object.keys(m).length
 function autoOn(p) { if (!p || !USER || p.gt !== USER.gt || !VIP) return false; const c = autoMine()[p.ch]; return !!(c && c.u > Date.now()); }
 function autoOpen(p) {
   if (!p || !USER || p.gt !== USER.gt) return; autoP = p; const cfg = autoMine()[p.ch];
-  if (cfg) { autoE = cfg.e; autoD = cfg.d || 24; }
+  if (cfg) { autoE = [30, 60, 120].includes(cfg.e) ? cfg.e : 30; autoD = cfg.d || 24; }
   autoDraw(); $("dAuto").showModal();
 }
 function autoDraw() {
