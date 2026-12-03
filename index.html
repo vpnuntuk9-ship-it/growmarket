@@ -1192,6 +1192,22 @@ body.hasbn{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 }
 @keyframes fabIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.appfab{animation:none;transition:none}}
+
+/* ===== HEMAT BATERAI: tidak ada animasi yang berjalan terus saat halaman diam ===== */
+body::before,body::after{animation:none!important}
+.mark{animation:none}
+.ad.empty{animation:none;border-color:#5cc8b466}
+.post.v{animation:slideIn .35s ease both;box-shadow:0 0 14px 0 #f5b83d26}
+#feed .post.v{animation:none;box-shadow:0 0 14px 0 #f5b83d26}
+#feed .post.v.nw{animation:msgUp .4s cubic-bezier(.2,.9,.3,1.2) both}
+#feed .post.v.bf{animation:msgUp .35s cubic-bezier(.2,.9,.3,1.2) both}
+.ofs,.ofs *,.ofs::before,.ofs::after,.ofs *::before,.ofs *::after{animation-play-state:paused!important}
+
+.livep .pav.vipav,.lvsheet .pav.vipav{animation:none!important}
+i.rec{position:relative;box-shadow:none;animation:none}
+i.rec::after{content:"";position:absolute;inset:0;border-radius:50%;background:#ff3355;animation:recP2 1.6s ease-out infinite}
+@keyframes recP2{0%{transform:scale(1);opacity:.6}70%,100%{transform:scale(2.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){i.rec::after{animation:none}}
 </style>
 </head>
 <body>
@@ -2763,6 +2779,8 @@ function autoTick() {
   if (ch) autoSet(m);
   if ((ch || moved) && !$("v-trade").hidden) { drawTrade(); if (moved) toBottom(); }
 }
+// hemat baterai: efek VIP di promosi yang tidak terlihat di layar dijeda
+(() => { if (!("IntersectionObserver" in window)) return; const io = new IntersectionObserver(es => es.forEach(e => { const el = e.target; clearTimeout(el._fx); el.classList.toggle("ofs", !e.isIntersecting); if (e.isIntersecting) el._fx = setTimeout(() => el.classList.add("ofs"), 8000); }), { rootMargin: "0px" }); const watch = () => document.querySelectorAll("#feed .post:not([data-io])").forEach(el => { el.dataset.io = "1"; io.observe(el); }); new MutationObserver(watch).observe($("feed"), { childList: true }); watch(); })();
 setInterval(autoTick, 20000); document.addEventListener("visibilitychange", () => { if (!document.hidden) autoTick(); });
 $("feed").addEventListener("click", e => { const a = e.target.closest("[data-auto]"); if (a) { e.stopPropagation(); autoOpen(POSTS[+a.dataset.auto]); } });
 
