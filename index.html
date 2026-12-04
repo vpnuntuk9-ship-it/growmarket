@@ -2,6 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/sU0Du+1htYShXYuyxnpTseoJBD1s3NrDy/eGDa6f58=' 'sha256-Rp6ien97G1yrExJhkhiJeqVfVk/EqmT1qfyPstzdqQY=' 'sha256-E74Cmz7MiegeCnqepECtDE8/cuY/2UyxYXTC6mP5VwQ=' 'sha256-EtCxQYJRfaEsMyTcSsi8WqHWPXLEx3/nDpbx7VtjmLs=' 'sha256-dnWOiRQV7lzTXP+qLmStJASuXkO1fddKTC+wOxpT6y4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; font-src 'self' data:; manifest-src 'self'; worker-src 'self'; media-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111318">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1880,6 +1882,9 @@ const PRICE_ANY = /\d\s*(?:wls?|dls?|bgls?)(?![a-z])/i;
 <script>
 const $ = id => document.getElementById(id);
 const esc = x => String(x).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Keamanan: gambar & warna dari pengguna lain hanya boleh format aman, supaya tidak bisa menyisipkan kode.
+const safeImg = x => typeof x === "string" && x.length < 2000000 && (/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(x) || /^https:\/\/[^\s"'<>()\\]+$/.test(x)) ? x : "";
+const safeCol = x => typeof x === "string" && /^(#[0-9a-fA-F]{3,8}|[a-z]{3,20}|(rgb|hsl)a?\([0-9.,%\s]+\))$/.test(x) ? x : "";
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 const rp = n => "Rp" + n.toLocaleString("id-ID");
 
@@ -2053,7 +2058,7 @@ function drawProfile() {
   const p = $("prof");
   p.className = "prof" + (USER ? " on" : "");
   p.setAttribute("aria-label", USER ? T("profile") + ": " + USER.gt : T("login"));
-  p.style.background = USER && !USER.av ? (USER.col || "") : ""; p.innerHTML = USER ? (USER.av ? `<img src="${USER.av}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : esc(USER.gt[0].toUpperCase())) : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+  p.style.background = USER && !USER.av ? (USER.col || "") : ""; p.innerHTML = USER ? (safeImg(USER.av) ? `<img src="${safeImg(USER.av)}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : esc(USER.gt[0].toUpperCase())) : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
   if (USER) { $("pName").textContent = USER.gt; { const pv = myProv(); $("pDc").innerHTML = provTag(pv) + "<span>" + esc(maskMail(USER.email) || T("viaProv")(pv[0].toUpperCase() + pv.slice(1))) + "</span>"; } $("pVip").hidden = !VIP; }
   $("vipBtn").textContent = VIP ? (vipUntil() ? T("vipUntilB")(fmtDate(vipUntil())) : T("vipOn")) : T("vipBuy"); $("vipBtn").disabled = false;
 }
@@ -2149,16 +2154,16 @@ $("aForm").onsubmit = async e => {
 document.querySelectorAll("[data-oa]").forEach(b => b.onclick = () => signIn("user" + (Date.now() % 9000 + 1000), "", b.dataset.oa.toLowerCase()));
 // profil bisa diubah
 let pTmp = null;
-const avHTML = u => u.av ? `<img src="${u.av}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : esc(u.gt[0].toUpperCase());
+const avHTML = u => safeImg(u.av) ? `<img src="${safeImg(u.av)}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : esc(u.gt[0].toUpperCase());
 function openProf() { pTmp = { av: USER.av, col: USER.col || AVC[0], ns: USER.ns || "gold", na: fxOf(USER.na) }; pTmp.rg = rgOf(USER.rg); naAll = FXS.indexOf(pTmp.na) >= 6; rgAll = RG_KEYS.indexOf(pTmp.rg) >= 6; $("pNameIn").value = USER.gt; $("pYt").value = USER.yt || ""; $("pTt").value = USER.tt || ""; document.querySelectorAll(".lvic[data-ic]").forEach(e => e.innerHTML = LIVE_ICO[e.dataset.ic]); $("pErr").textContent = ""; $("pChk").innerHTML = ""; drawPEdit(); $("dProf").showModal(); }
 function drawPEdit() { const a = $("pAv"); a.style.background = pTmp.col; a.innerHTML = avHTML({ gt: $("pNameIn").value || USER.gt, av: pTmp.av }); drawNS(); $("pCols").innerHTML = AVC.map(c => `<button type="button" data-pc="${c}" aria-pressed="${!pTmp.av && c === pTmp.col}" style="background:${c}" aria-label="${T("color")}"></button>`).join(""); }
 function drawNS() {
   const nm = $("pNameIn").value.trim() || USER.gt; $("nsBox").classList.toggle("locked", !VIP); $("nsTog").setAttribute("aria-expanded", String($("nsBox").classList.contains("open"))); $("nsLock").hidden = VIP;
   const me = { gt: nm, vip: VIP, av: pTmp.av, col: pTmp.col }, fx = fxOf(pTmp.na);
-  $("nsPrev").innerHTML = `<div class="ptop${fx !== "none" ? " fx" : ""}" data-fx="${fx}"><span class="pav${VIP ? " vipav " + rgCls(pTmp.rg) : ""}" style="background:${pTmp.col};--pc:${pTmp.col};${rgStyle(pTmp.rg)}" aria-hidden="true">${pTmp.av ? `<img src="${pTmp.av}" alt="">` : esc(nm[0].toUpperCase())}</span><span class="who">${vipName(nm, pTmp.ns)}</span><span class="vip">VIP</span></div>`;
+  $("nsPrev").innerHTML = `<div class="ptop${fx !== "none" ? " fx" : ""}" data-fx="${fx}"><span class="pav${VIP ? " vipav " + rgCls(pTmp.rg) : ""}" style="background:${safeCol(pTmp.col)};--pc:${safeCol(pTmp.col)};${rgStyle(pTmp.rg)}" aria-hidden="true">${safeImg(pTmp.av) ? `<img src="${safeImg(pTmp.av)}" alt="">` : esc(nm[0].toUpperCase())}</span><span class="who">${vipName(nm, pTmp.ns)}</span><span class="vip">VIP</span></div>`;
   $("nsOpts").innerHTML = Object.keys(NSTYLE).map(k => `<button type="button" data-ns="${k}" aria-pressed="${k === pTmp.ns}" ${VIP ? "" : "disabled"} style="background:linear-gradient(90deg,${NSTYLE[k].join(",")})" aria-label="${k}"></button>`).join("");
   const rgList = rgAll ? RG_KEYS : RG_KEYS.slice(0, 6); $("rgMore").textContent = rgAll ? "Less" : "More";
-  $("rgOpts").innerHTML = rgList.map((k, i) => `<button type="button" class="rgopt" style="--i:${i}" data-rg="${k}" aria-pressed="${k === pTmp.rg}" ${VIP ? "" : "disabled"}><span class="pav vipav ${rgCls(k)}" style="background:${pTmp.col};--pc:${pTmp.col};${rgStyle(k)}" aria-hidden="true">${pTmp.av ? `<img src="${pTmp.av}" alt="">` : esc(nm[0].toUpperCase())}</span>${T("rg_" + k)}</button>`).join("");
+  $("rgOpts").innerHTML = rgList.map((k, i) => `<button type="button" class="rgopt" style="--i:${i}" data-rg="${k}" aria-pressed="${k === pTmp.rg}" ${VIP ? "" : "disabled"}><span class="pav vipav ${rgCls(k)}" style="background:${safeCol(pTmp.col)};--pc:${safeCol(pTmp.col)};${rgStyle(k)}" aria-hidden="true">${safeImg(pTmp.av) ? `<img src="${safeImg(pTmp.av)}" alt="">` : esc(nm[0].toUpperCase())}</span>${T("rg_" + k)}</button>`).join("");
   const fxList = naAll ? FXS : FXS.slice(0, 6); $("naMore").textContent = naAll ? "Less" : "More"; $("naMore").hidden = FXS.length <= 6;
   $("naOpts").innerHTML = fxList.map((k, i) => `<button type="button" class="fxopt" style="--i:${i}" data-na="${k}" aria-pressed="${k === fx}" ${VIP ? "" : "disabled"}><span class="fxsw${k !== "none" ? " fx" : ""}" data-fx="${k}" aria-hidden="true"></span>${T("fx_" + k)}</button>`).join("");
 }
@@ -2259,11 +2264,11 @@ let ADS = [null, null, null, null, null];
 let pick = { slot: 0, dur: "w" }, editIdx = -1, color = COLORS[0], crop = { img: null, z: 1, x: 0, y: 0, base: 1 };
 const kind = () => pick.slot === 0 ? "main" : "small";
 const isMine = a => a && USER && a.owner === USER.gt;
-const capHTML = a => `<b>${esc(a.shop)}</b><span class="wtag">World</span><span class="wname" style="--wc:${a.color}">${esc(a.world)}</span>`;
+const capHTML = a => `<b>${esc(a.shop)}</b><span class="wtag">World</span><span class="wname" style="--wc:${safeCol(a.color)}">${esc(a.world)}</span>`;
 function adHTML(a, i) {
   const main = i === 0, cls = "ad" + (main ? " main" : "");
   if (!a) return `<button class="${cls} empty" type="button" data-buy="${i}"><b>${main ? T("mainEmpty") : T("slotEmpty")}</b>${main ? T("placeHere") + "<br>" : ""}${T("from")} ${rp(PRICE[main ? "main" : "small"].w)}${T("perWeek")}</button>`;
-  return `<div class="adwrap"><button class="${cls}" type="button" data-copy="${i}" aria-label="${esc(T("copiedW")(a.world))}"><img src="${a.img}" alt=""><span class="cap">${capHTML(a)}</span></button>${isMine(a) ? `<button class="adEdit" type="button" data-edit="${i}">${T("edit")}</button>` : ""}</div>`;
+  return `<div class="adwrap"><button class="${cls}" type="button" data-copy="${i}" aria-label="${esc(T("copiedW")(a.world))}"><img src="${esc(safeImg(a.img))}" alt=""><span class="cap">${capHTML(a)}</span></button>${isMine(a) ? `<button class="adEdit" type="button" data-edit="${i}">${T("edit")}</button>` : ""}</div>`;
 }
 var QK = ["Buy-Sell-Seed", "Buy-Sell-Block", "Buy-Sell-Lock"];
 function drawQk() { const el = $("qk"); if (!el) return; el.innerHTML = QK.filter(c => CH.includes(c)).map(c => `<button type="button" data-qk="${c}" style="--tc:${CCOL[c] || "#9aa3b2"}"><span class="ci" aria-hidden="true">${CICO[c] || ""}</span><b>${esc(SHORT(c))}</b></button>`).join("") + `<button type="button" data-qk="" style="--tc:#9aa3b2"><span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span><b>${esc(T("qkAll"))}</b></button>`; }
@@ -2500,7 +2505,7 @@ function liveList() { LIVES = LIVES.filter(l => Date.now() - l.at < LIVE_LIFE); 
 function liveItems() {
   const L = liveList();
   if (!L.length) return `<p class="lvempty">${T("liveNone")}</p>`;
-  return L.map(l => { const me = USER && USER.gt === l.gt; return `<div class="lvi${me ? " me" : ""}"><a class="lvl" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer nofollow" title="${esc(l.title || l.gt)}"><span class="lvav">${pav({ gt: l.gt, vip: l.vip, rg: l.rg })}<span class="lvico">${LIVE_ICO[l.plat]}</span></span><span class="lvtx"><b>${esc(l.gt)}</b><small>${esc(l.handle || l.title || (l.plat === "yt" ? "YouTube" : "TikTok"))}</small></span><span class="lvdot">LIVE</span></a></div>`; }).join("");
+  return L.map(l => { const me = USER && USER.gt === l.gt; return `<div class="lvi${me ? " me" : ""}"><a class="lvl" href="${esc(/^https:\/\/([a-z0-9-]+\.)*(youtube\.com|youtu\.be|tiktok\.com)\//i.test(l.url) ? l.url : "#")}" target="_blank" rel="noopener noreferrer nofollow" title="${esc(l.title || l.gt)}"><span class="lvav">${pav({ gt: l.gt, vip: l.vip, rg: l.rg })}<span class="lvico">${LIVE_ICO[l.plat]}</span></span><span class="lvtx"><b>${esc(l.gt)}</b><small>${esc(l.handle || l.title || (l.plat === "yt" ? "YouTube" : "TikTok"))}</small></span><span class="lvdot">LIVE</span></a></div>`; }).join("");
 }
 function drawLive() {
   const n = liveList().length, mine = USER && LIVES.some(l => l.gt === USER.gt);
@@ -2668,7 +2673,7 @@ const RG = { emas: ["#ffe27a", "#f5b83d", "#8a5a12", "#fff3c4", "#ffe27a"], pela
 const RG_KEYS = Object.keys(RG), RG_GLOW = ["neon", "racun", "darah", "api"], rgOf = k => RG[k] ? k : "emas";
 const rgCls = k => "rg" + (RG_GLOW.includes(rgOf(k)) ? " rgglow" : "");
 const rgStyle = k => { const c = RG[rgOf(k)]; return `--rgg:conic-gradient(from var(--rga),${c.join(",")});--rgc:${c[1]}`; };
-function pav(p) { const me = USER && USER.gt === p.gt, rgk = me ? USER.rg : p.rg, av = me ? USER.av : p.av, col = me ? (USER.col || PAVC[0]) : (p.col || PAVC[[...p.gt].reduce((a, c) => a + c.charCodeAt(0), 0) % PAVC.length]); return `<span class="pav${p.vip ? " vipav " + rgCls(rgk) : ""}" style="background:${col};--pc:${col};${p.vip ? rgStyle(rgk) : ""}" aria-hidden="true">${av ? `<img src="${av}" alt="">` : esc(p.gt[0].toUpperCase())}</span>`; }
+function pav(p) { const me = USER && USER.gt === p.gt, rgk = me ? USER.rg : p.rg, av = safeImg(me ? USER.av : p.av), col = safeCol(me ? USER.col : p.col) || (me ? PAVC[0] : PAVC[[...p.gt].reduce((a, c) => a + c.charCodeAt(0), 0) % PAVC.length]); return `<span class="pav${p.vip ? " vipav " + rgCls(rgk) : ""}" style="background:${col};--pc:${col};${p.vip ? rgStyle(rgk) : ""}" aria-hidden="true">${av ? `<img src="${av}" alt="">` : esc(p.gt[0].toUpperCase())}</span>`; }
 function vipName(n, k, a) { const c = NSTYLE[k] || NSTYLE.gold, g = `linear-gradient(90deg,${c.join(",")},${c[0]})`, L = [...n], m = false; return `<span class="vname${m ? " meteor" : ""}" style="--g:${g};--c1:${c[0]};--c2:${c[1]};--st:${(0.95 / Math.max(L.length, 1)).toFixed(3)}s" aria-label="${esc(n)}">${L.map((ch, i) => `<span style="--i:${i};--r:${L.length - 1 - i}" aria-hidden="true">${esc(ch)}</span>`).join("")}</span>`; }
 let cur = "Buy-Sell-Block", lastPost = (() => { try { return JSON.parse(store.get("gm_cd") || "{}"); } catch (e) { return {}; } })(), repIdx = -1;
 const fmtT = ms => { const s = Math.ceil(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, "0"); return h ? h + ":" + String(m).padStart(2, "0") + ":" + x : m + ":" + x; };
