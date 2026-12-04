@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/sU0Du+1htYShXYuyxnpTseoJBD1s3NrDy/eGDa6f58=' 'sha256-Rp6ien97G1yrExJhkhiJeqVfVk/EqmT1qfyPstzdqQY=' 'sha256-E74Cmz7MiegeCnqepECtDE8/cuY/2UyxYXTC6mP5VwQ=' 'sha256-EtCxQYJRfaEsMyTcSsi8WqHWPXLEx3/nDpbx7VtjmLs=' 'sha256-dnWOiRQV7lzTXP+qLmStJASuXkO1fddKTC+wOxpT6y4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; font-src 'self' data:; manifest-src 'self'; worker-src 'self'; media-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/sU0Du+1htYShXYuyxnpTseoJBD1s3NrDy/eGDa6f58=' 'sha256-Rp6ien97G1yrExJhkhiJeqVfVk/EqmT1qfyPstzdqQY=' 'sha256-DC3x+514EfuBCfA1FEe5xyvFVW7a9CGdsf0TqiNjmIA=' 'sha256-EtCxQYJRfaEsMyTcSsi8WqHWPXLEx3/nDpbx7VtjmLs=' 'sha256-dnWOiRQV7lzTXP+qLmStJASuXkO1fddKTC+wOxpT6y4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; font-src 'self' data:; manifest-src 'self'; worker-src 'self'; media-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111318">
@@ -1328,6 +1328,8 @@ main>header.top{view-transition-name:gmhead}
 @media (max-width:720px){.gft{margin-top:18px;padding-top:14px;font-size:11px}.gft .ftnot{padding:8px 11px;font-size:10.5px;line-height:1.5}.gft .ftd{font-size:10px;margin-top:8px}}
 .gft{margin-top:48px;padding-top:28px}.gft .ftt{margin-top:8px}.gft .ftnot{margin-top:18px}.gft .ftd{margin-top:16px}
 @media (max-width:720px){.gft{margin-top:36px;padding-top:22px}.gft .ftt{margin-top:6px}.gft .ftnot{margin-top:14px}.gft .ftd{margin-top:14px}}
+html:has(dialog[open]){overflow:hidden}
+dialog{overscroll-behavior:contain}
 </style>
 </head>
 <body>
@@ -2142,6 +2144,8 @@ $("unForm").onsubmit = e => {
 $("aTabs").onclick = e => { const b = e.target.closest("[data-m]"); if (b) { aMode = b.dataset.m; $("gidErr").textContent = ""; aDraw(); } };
 $("pwEye").onclick = () => { const p = $("aPw"); p.type = p.type === "password" ? "text" : "password"; };
 $("aCap").onclick = () => { if (aHuman) return; const c = $("aCap"); c.className = "cap wait"; setTimeout(() => { aHuman = true; c.className = "cap ok"; $("gidErr").textContent = ""; }, 700); };
+// Pintu masuk admin: ketuk logo GM di dialog Masuk 5x cepat (atau buka halaman dengan #admin) untuk memunculkan form email.
+{ let n = 0, t = 0; $("dLogin").querySelector(".alogo").addEventListener("click", () => { const now = Date.now(); n = now - t < 900 ? n + 1 : 1; t = now; if (n >= 5) { n = 0; $("aForm").hidden = false; $("aEmail").focus(); } }); }
 $("aForm").onsubmit = async e => {
   e.preventDefault(); const em = $("aEmail").value.trim(), pw = $("aPw").value;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return $("gidErr").textContent = T("eEmail");
