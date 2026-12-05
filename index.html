@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/sU0Du+1htYShXYuyxnpTseoJBD1s3NrDy/eGDa6f58=' 'sha256-Rp6ien97G1yrExJhkhiJeqVfVk/EqmT1qfyPstzdqQY=' 'sha256-2Nonjm54z6sMV7XtCZs4vIvUaPgg1HswGwSoZs69cfg=' 'sha256-JB3grWNpdTjP0BV2gJ8iBIHCkEU+Gjgzo0sBEsEvS+g=' 'sha256-dnWOiRQV7lzTXP+qLmStJASuXkO1fddKTC+wOxpT6y4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; font-src 'self' data:; manifest-src 'self'; worker-src 'self'; media-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/sU0Du+1htYShXYuyxnpTseoJBD1s3NrDy/eGDa6f58=' 'sha256-Rp6ien97G1yrExJhkhiJeqVfVk/EqmT1qfyPstzdqQY=' 'sha256-G+3gMyvv2TB2yrHuKEjxi0sl0RRoxMiLPef/g4nx7Sc=' 'sha256-JB3grWNpdTjP0BV2gJ8iBIHCkEU+Gjgzo0sBEsEvS+g=' 'sha256-dnWOiRQV7lzTXP+qLmStJASuXkO1fddKTC+wOxpT6y4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; font-src 'self' data:; manifest-src 'self'; worker-src 'self'; media-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111318">
@@ -2724,7 +2724,7 @@ SIM.typing = (ch, done) => {
   setTimeout(() => { if (el) el.classList.remove("on"); done(); }, SIM.ri(1400, 2600));
 };
 SIM.pill = () => { const b = $("newPill"); if (!b) return; b.textContent = T("newMsg")(SIM.unread); b.classList.toggle("on", SIM.unread > 0); };
-setTimeout(SIM.tick, 4000); // bot chat uji coba (hanya channel Block)
+// bot chat dimatikan. Nyalakan lagi untuk uji coba: setTimeout(SIM.tick, 4000); (hanya channel Block)
 $("qk").onclick = e => { const b = e.target.closest("[data-qk]"); if (!b) return; b.dataset.qk ? goChan(b.dataset.qk) : go("trade"); };
 $("hq").onsubmit = e => { e.preventDefault(); const q = $("hqIn").value.trim(); $("hqIn").blur(); $("stQ").value = q; stKey = ""; stPage = 0; go("harga"); };
 $("livePanel").onclick = liveClick; $("lvSheet").onclick = liveClick;
