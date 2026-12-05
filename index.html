@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/sU0Du+1htYShXYuyxnpTseoJBD1s3NrDy/eGDa6f58=' 'sha256-Rp6ien97G1yrExJhkhiJeqVfVk/EqmT1qfyPstzdqQY=' 'sha256-2Nonjm54z6sMV7XtCZs4vIvUaPgg1HswGwSoZs69cfg=' 'sha256-4xVWL/QO48DR8XEdTAEWBYBN/DgWKbpnlq+7zy84PDg=' 'sha256-dnWOiRQV7lzTXP+qLmStJASuXkO1fddKTC+wOxpT6y4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; font-src 'self' data:; manifest-src 'self'; worker-src 'self'; media-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/sU0Du+1htYShXYuyxnpTseoJBD1s3NrDy/eGDa6f58=' 'sha256-Rp6ien97G1yrExJhkhiJeqVfVk/EqmT1qfyPstzdqQY=' 'sha256-2Nonjm54z6sMV7XtCZs4vIvUaPgg1HswGwSoZs69cfg=' 'sha256-JB3grWNpdTjP0BV2gJ8iBIHCkEU+Gjgzo0sBEsEvS+g=' 'sha256-dnWOiRQV7lzTXP+qLmStJASuXkO1fddKTC+wOxpT6y4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; font-src 'self' data:; manifest-src 'self'; worker-src 'self'; media-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111318">
@@ -3775,7 +3775,7 @@ function wtMatch(p, w) {
   if (!p || (USER && p.gt === USER.gt) || p.side === "WTB") return null;
   return (p.rows || []).find((r, i) => r.key === w.key && r.side !== "WTB" && !(p.sold || []).includes(i) && (w.q != null ? r.qty === w.q && r.price === w.p && r.unit === w.un && !!r.each === !!w.e : GParse.unitWL(r) > 0 && Math.abs(GParse.unitWL(r) - w.u) <= w.u * 0.0001)) || null;
 }
-function wtHit(p, w, r) { return { id: w.id, gt: p.gt, ch: pchs(p)[0], world: p.world || ((String(p.t || "").match(/\b(?:world|wrld|wld)\s*[:\-]?\s*([A-Za-z0-9]{2,24})\b/i) || [])[1] || "").toUpperCase(), name: r.name, lbl: wtLbl(r), t: String(p.t || "").slice(0, 300), at: Date.now() }; }
+function wtHit(p, w, r) { return { id: w.id, gt: p.gt, ch: pchs(p)[0], world: p.world || ((String(p.t || "").match(/\b(?:world|wrld|wld)\s*[:\-]?\s*([A-Za-z0-9]{2,24})\b/i) || [])[1] || "").toUpperCase(), name: r.name, lbl: wtLbl(r), t: (String(p.t || "").split(/\n/).find(l => l.toLowerCase().includes(String(r.name).toLowerCase())) || "SELL " + r.name + " " + wtLbl(r)).trim().slice(0, 160), at: Date.now() }; }
 function wtBadge() { const b = $("wtBadge"); if (!b) return; b.hidden = !wtNew; b.textContent = wtNew > 9 ? "9+" : wtNew; }
 function wtScan(pop) {
   const ws = wtAll(); if (!USER || !ws.length) { POSTS.forEach(p => wSeen.add(p)); return; }
