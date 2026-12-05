@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/sU0Du+1htYShXYuyxnpTseoJBD1s3NrDy/eGDa6f58=' 'sha256-Rp6ien97G1yrExJhkhiJeqVfVk/EqmT1qfyPstzdqQY=' 'sha256-V9R5yuNa8kR1brYDOdN3TZUCgHYJf3uTn/hSYBmCkPM=' 'sha256-ECTJtpAT4lvBzU0dh+ei3q3TsWW8TvgpAqP618Nx2hU=' 'sha256-dnWOiRQV7lzTXP+qLmStJASuXkO1fddKTC+wOxpT6y4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; font-src 'self' data:; manifest-src 'self'; worker-src 'self'; media-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/sU0Du+1htYShXYuyxnpTseoJBD1s3NrDy/eGDa6f58=' 'sha256-Rp6ien97G1yrExJhkhiJeqVfVk/EqmT1qfyPstzdqQY=' 'sha256-gCoQ36MY9nzPgJ8o8zZeTsYvo9CPAfUNYXhIZCTgBZc=' 'sha256-ECTJtpAT4lvBzU0dh+ei3q3TsWW8TvgpAqP618Nx2hU=' 'sha256-dnWOiRQV7lzTXP+qLmStJASuXkO1fddKTC+wOxpT6y4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; font-src 'self' data:; manifest-src 'self'; worker-src 'self'; media-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111318">
@@ -1417,6 +1417,8 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
 .fq p{margin:0;padding:0 14px 14px;color:var(--mut);font-size:13px;line-height:1.6}
 .fqmore{margin:14px 2px 0;color:var(--mut);font-size:12.5px;text-align:center}
 .gft .ftlinks{margin-top:12px}.gft .ftlinks a{color:var(--ac);font-weight:600;text-decoration:none}.gft .ftlinks a:hover{text-decoration:underline}
+.sitem .chips span .cp{margin-left:5px;font-weight:700;color:var(--gold);white-space:nowrap}
+.sitem .chips span.h .cp{color:var(--gold)}
 </style>
 </head>
 <body>
@@ -3160,8 +3162,10 @@ function sDraw() {
   else if (sTab === "mem") h = d.mem.map((n, i) => { const p0 = d.live.find(p => p.gt === n); return `<button class="sitem" type="button" data-sm="${esc(n)}" style="--i:${Math.min(i, 15)}">${pav(p0)}<span class="sb"><span class="st">${p0.vip ? vipName(n, p0.ns, p0.na) : hl(n, q)}${p0.vip ? '<span class="vip">VIP</span>' : ""}</span></span><span class="arr">›</span></button>`; }).join("");
   else if (sTab === "ch") h = d.ch.map((c, i) => { const n = POSTS.filter(p => pchs(p).includes(c)).length; return `<button class="sitem" type="button" data-sc="${c}" style="--i:${i};--tc:${CCOL[c]}"><span class="ci" aria-hidden="true">${CICO[c]}</span><span class="sb"><span class="st">${hl(SHORT(c), q)}</span><span class="ss">${T("sProm")(n)}</span></span><span class="arr">›</span></button>`; }).join("");
   else h = d.msg.map((p, i) => {
-    const names = (p.rows || []).map(r => r.name).concat((p.stock || []).map(c => c.name)), hit = names.filter(n => n.toLowerCase().includes(q) || (GParse.normKey(q) && GParse.normKey(n).includes(GParse.normKey(q)))), rest = names.filter(n => !hit.includes(n)), show = hit.concat(rest).slice(0, 6), more = names.length - show.length;
-    const body = names.length ? `<span class="chips">${show.map(n => `<span class="${hit.includes(n) ? "h" : ""}">${esc(n)}</span>`).join("")}${more > 0 ? `<span>+${more}</span>` : ""}</span>` : `<span class="ss">${hl(p.t.slice(0, 90), q)}</span>`;
+    const pl = r => !(r.price > 0) ? "" : r.each ? nf(r.price) + " " + r.unit + "/pcs" : nf(r.qty) + "/" + nf(r.price) + " " + r.unit, prc = {};
+    (p.rows || []).forEach(r => { if (!prc[r.name]) prc[r.name] = pl(r); });
+    const names = [...new Set((p.rows || []).map(r => r.name).concat((p.stock || []).map(c => c.name)))], hit = names.filter(n => n.toLowerCase().includes(q) || (GParse.normKey(q) && GParse.normKey(n).includes(GParse.normKey(q)))), rest = names.filter(n => !hit.includes(n)), show = hit.concat(rest).slice(0, 6), more = names.length - show.length;
+    const body = names.length ? `<span class="chips">${show.map(n => `<span class="${hit.includes(n) ? "h" : ""}">${esc(n)}${prc[n] ? `<b class="cp">${esc(prc[n])}</b>` : ""}</span>`).join("")}${more > 0 ? `<span>+${more}</span>` : ""}</span>` : `<span class="ss">${hl(p.t.slice(0, 90), q)}</span>`;
     return `<button class="sitem" type="button" data-sp="${POSTS.indexOf(p)}" style="--i:${Math.min(i, 15)}">${pav(p)}<span class="sb"><span class="st">${p.vip ? vipName(p.gt, p.ns, p.na) : esc(p.gt)}<span class="sch">${pchs(p).map(c => SHORT(c)).join(" ")}</span></span>${body}<span class="ss">${agoT(p.at)}</span></span></button>`;
   }).join("");
   $("sRes").innerHTML = h || (q ? `<div class="sempty">${T("sNone")}</div>` : "");
